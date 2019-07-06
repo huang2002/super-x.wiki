@@ -2,6 +2,14 @@
 
 Here is the documentation for `hyper-x`.
 
+## TOC
+
+- [Usage](#usage)
+    - [npm](#npm)
+    - [CDN](#cdn)
+- [Environment Requirements](#environment-requirements)
+- [Getting Start](#getting-start)
+
 ## Usage
 
 ### npm
@@ -61,6 +69,6 @@ For instance, include [`hpolyfill`](https://github.com/huang2002/hpolyfill) by p
 <script type="text/javascript" crossorigin="anonymous" src="https://unpkg.com/hpolyfill@latest/dist/index.js"></script>
 ```
 
-## API Reference
+## Getting Start
 
-(TBC)
+- [API Reference](API)
