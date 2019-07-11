@@ -5,9 +5,7 @@ Here is the documentation for `hyper-x`.
 ## TOC
 
 - [Usage](#usage)
-    - [npm](#npm)
-    - [CDN](#cdn)
-- [Environment Requirements](#environment-requirements)
+- [Env Requirements](#environment-requirements)
 - [Getting Start](#getting-start)
 
 ## Usage
