@@ -9,6 +9,11 @@ Here is the API reference for `hyper-x`. All the APIs can be accessed from the g
 The APIs are divided into several sections:
 
 - [Value](#value)
+- [DOM Manipulation](#dom-manipulation)
+- [Attributes&Directives](#attributesdirectives)
+- [Router](#router)
+- [Style](#style)
+- [Schedule](#schedule)
 
 ## Value
 
@@ -241,3 +246,197 @@ class Value<T = unknown> {
     toNodes(transform?: (this: this, value: T) => Node | Node[]): Node[];
 }
 ```
+
+## DOM Manipulation
+
+These are some helpers that help you do DOM manipulations. (`createElement` may be the most used one.)
+
+Many helpers here accept value of any type as nodes because they will use the `toNode` helper to convert given value into nodes following the rules below:
+
+- Node instances are preserved;
+- Strings and numbers are converted into corresponding text nodes;
+- Arrays are converted into document fragments;
+- Other value results in empty text nodes.
+
+```ts
+/**
+ * @desc Create a document fragment containing the given children.
+ * @param nodes The child nodes to contain in the fragment. (See rules above.)
+ */
+function createFragment(nodes: any[]): DocumentFragment;
+/**
+ * @desc Convert the given value into a node. (See rules above.)
+ */
+function toNode(value: any): Node;
+/**
+ * @desc Append a child node to the parent node. (See rules above.)
+ */
+function appendChild(parentNode: Node, childNode: any): Node;
+/**
+ * @desc Append child nodes to the parent node. (See rules above.)
+ */
+function appendChildren(parentNode: Node, childNodes: any[]): Node;
+/**
+ * @desc Replace the old nodes in the parent nodes with new ones. (See rules above.)
+ */
+function replaceChildren(parentNode: Node, newNodes: Node[], oldNodes: Node[]): Node;
+/**
+ * @desc Create an HTML element. (The `xmlns` attribute can be used to specify the namespace.)
+ * @param tag The tag name of the element to create.
+ * @param attributes The attributes of the element. (Attribute setters
+ * and directives will be handled automatically.)
+ * @param childNodes The children of the element. (See rules above.)
+ */
+function createElement(tag: string, attributes?: object | null, ...childNodes: any[]): HTMLElement;
+```
+
+## Attributes&Directives
+
+These are some helpers that help you deal with attributes and directives.
+
+An attribute will be set on elements as is until there is a corresponding setter in `attributeSetters` or there is such a directive defined in `directives`.
+
+```ts
+/**
+ * @desc The type of attribute setters.
+ */
+type AttributeSetter = (element: Element, value: any) => void;
+/**
+ * @desc Update the version record of the specific attribute and returns the latest version.
+ */
+function updateVersion(element: Element, attributeName: string): string;
+/**
+ * @desc A map that records the special attribute setters. (Built-in setters are listed below.)
+ */
+const attributeSetters: Map<string | symbol, AttributeSetter>;
+/**
+ * @desc The type of input-like elements.
+ */
+interface InputElement extends Element {
+    value: string;
+}
+/**
+ * @desc The type of directive handlers.
+ */
+type DirectiveHandler = (element: Element, value: any) => void;
+/**
+ * @desc Get the input event to listen on according to the given element.
+ * (Can be set to a custom one to modify the listening behaviour.)
+ */
+function getInputEvent(element: InputElement): string;
+/**
+ * @desc Bind the given element and value instance. (Their value will be synchronized asynchronously.)
+ * @returns The element given in parameter. (for convenience)
+ */
+function bind(element: InputElement, value: Value<unknown>): InputElement;
+/**
+ * @desc Bind the given element and value instance. (Their value will be synchronized synchronously.)
+ * @returns The element given in parameter. (for convenience)
+ */
+function bindSync(element: InputElement, value: Value<unknown>): InputElement;
+/**
+ * @desc The type of listener maps.
+ */
+interface Listeners {
+    [event: string]: EventListener | [EventListener, EventListenerOptions | boolean];
+}
+/**
+ * @desc Add some event listeners to the event target.
+ */
+function addEventListeners(eventTarget: EventTarget, listeners: Listeners): void;
+/**
+ * @desc A map that records the directive handlers. (Built-in directives are listed below.)
+ */
+const directives: Map<string | symbol, DirectiveSetter>;
+/**
+ * @desc Set a specific attribute on the element. (Setters and directives will be handled automatically.)
+ */
+function setAttribute(element: Element, name: string, value: any): Element;
+/**
+ * @desc Set some attributes on the element. (Setters and directives will be handled automatically.)
+ */
+function setAttributes<T extends {}>(element: Element, attributes: T): Element;
+```
+
+### built-in attribute setters
+
+- `style` - Set the style of the element by giving either a string or an object.
+- `class` - Set the class name list of the element by giving a string or one of the following:
+    - An array describing the class list. (Any falsy value will be ignored.)
+    - An array describing the class names. (Every key whose corresponding value is not falsy will be adopted as a class name.)
+- `html` - Directly set the `innerHTML` property of the element. (This is DANGEROUS, so use it carefully.)
+
+### built-in directives
+
+- `bind` - Bind the element with the given `Value` instance using helper `bind`.
+- `bindSync` - Bind the element with the given `Value` instance using helper `bindSync`.
+- `listeners` - Add given listeners to the element using `addEventListeners`.
+
+### Difference
+
+Special attributes and directives are identical, but there is a key difference between them: when you pass a `Value` instance as an attribute, its inner value will be passed to the setter and the setter will be automatically re-invoked when the inner value changes; but when you pass a `Value` instance as a directive, it will be directly given to the directive handler.
+
+## Router
+
+These are some helpers that help you deal with basic routing.
+
+```ts
+/**
+ * @desc The type of route maps each of whose entries indicates a route. (When it
+ * enters a route, the corresponding callback will be called to get the content.)
+ * @param router The `router` parameter is an instance of `Value` with its value
+ * set to current route name. You can change its value to navigate to another route.
+ */
+type RouteMap<T extends string = string> = Record<T, (router: Value<T>) => any>;
+/**
+ * @desc Get the route names from the given route map type.
+ */
+type RouteNames<T extends RouteMap> = T extends RouteMap<infer U> ? U : never;
+/**
+ * @desc Create a router. (See example below.)
+ * @param defaultRoute The name of the default route or a `Value` instance
+ * representing the route name. (When giving a `Value` instance, it will be used as
+ * the route name store so that you can navigate routes out of the route callbacks.)
+ * @param routeMap An object representing the routes.
+ */
+function createRouter<T extends RouteMap = RouteMap>(
+    defaultRoute: RouteNames<T> | Value<RouteNames<T>>,
+    routeMap: T
+): Value<any>;
+```
+
+### Router Example
+
+```js
+function Home(router) {
+    return X.createElement('a', {
+        href: 'javascript:;',
+        listeners: {
+            click() {
+                router.setSync('login');
+            },
+        },
+    }, 'login');
+}
+
+function Login(router) {
+    // return the content of login page.
+}
+
+const routes = {
+    home: Home,
+    login: Login,
+};
+
+document.body.append(
+    X.createRouter('home', routers)
+);
+```
+
+## Style
+
+(TBC)
+
+## Schedule
+
+(TBC)
