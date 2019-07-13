@@ -494,4 +494,34 @@ function createClass(style: Style, placeholder?: RegExp, className?: string): st
 
 ## Schedule
 
-(TBC)
+These are some helpers that let you access the internal schedule.
+
+```ts
+/**
+ * @desc The tick function to use internally. (Default: `requestAnimationFrame`)
+ */
+function tick(callback: () => void): void;
+/**
+ * @desc The tick limit indicates how much time a tick can take for most.
+ * (Remaining updating operations will be put off and be handled next tick.)
+ */
+let tickLimit: number;
+/**
+ * @desc Do the updating operations. (By default, this will be automatically invoked
+ * by internal schedule, but you can also invoke it manually if needed.)
+ */
+const update: () => void;
+/**
+ * @desc The type of schedule callbacks.
+ */
+type ScheduleCallback = () => void;
+/**
+ * @desc Add a callback to the schedule. (Before the callback
+ * is invoked or removed, duplicated adding will have no effect.)
+ */
+function addSchedule(callback: ScheduleCallback): void;
+/**
+ * @desc Remove a callback from the schedule.
+ */
+function removeSchedule(callback: ScheduleCallback): void;
+```
