@@ -435,7 +435,62 @@ document.body.append(
 
 ## Style
 
-(TBC)
+There are some helpers that help you deal with component styling.
+
+```ts
+/**
+ * @desc The type of style property objects.
+ * ```
+ */
+interface StyleProperties {
+    [name: string]: string | Value<string>;
+}
+/**
+ * @desc The type of style objects.
+ */
+interface Style {
+    [outerKey: string]: StyleProperties | {
+        [innerKey: string]: StyleProperties;
+    };
+}
+/**
+ * @desc The default pattern of class name placeholders. (Default: `/_/g`)
+ */
+let defaultClassPlaceholder: RegExp;
+/**
+ * @desc The type of style content objects.
+ */
+type StyleContent = (string | Value<string>)[];
+/**
+ * @desc Create a style content object from the given style object.
+ */
+function createStyleContent(style: Style): StyleContent;
+function createStyleContent(style: Style, placeholder: RegExp, className: string): StyleContent;
+/**
+ * @desc Create a class name. (The default function returns a unique class name on each call.)
+ */
+function createClassName(): string;
+/**
+ * @desc Create a new style class and get its name.
+ * @example
+ * ```js
+ * // Here a unique class name is returned and placeholders are replaced with it.
+ * const MY_WRAPPER_CLASS = X.createClass({
+ *     _: {
+ *         color: '#000',
+ *         'text-shadow': '0 1px 0 #FFF',
+ *     },
+ *     '_:hover': {
+ *         color: '#444',
+ *     }.
+ * });
+ * function MyWrapper(children) {
+ *     return X.createElement('div', { class: MY_WRAPPER_CLASS }, children);
+ * }
+ * ```
+ */
+function createClass(style: Style, placeholder?: RegExp, className?: string): string;
+```
 
 ## Schedule
 
