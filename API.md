@@ -370,7 +370,7 @@ function setAttributes<T extends {}>(element: Element, attributes: T): Element;
 
 - `bind` - Bind the element with the given `Value` instance using helper `bind`.
 - `bindSync` - Bind the element with the given `Value` instance using helper `bindSync`.
-- `listeners` - Add given listeners to the element using `addEventListeners`.
+- `listeners` - Add given listeners to the element using helper `addEventListeners`.
 
 ### Difference
 
