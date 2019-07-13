@@ -378,7 +378,7 @@ Special attributes and directives are identical, but there is a key difference b
 
 ## Router
 
-These are some helpers that help you deal with basic routing.
+These are some helpers that help you deal with view routing.
 
 ```ts
 /**
