@@ -1,6 +1,6 @@
 # API Reference
 
-Here is the API reference for `hyper-x`. All the APIs can be accessed from the global namespace `X` or imported from the ES module. For example, `X.Value` or `import { Value } from "hyper-x"`.
+Here is the API reference for `super-x`. All the APIs can be accessed from the global namespace `X` or imported from the ES module. For example, `X.Value` or `import { Value } from "super-x"`.
 
 (The APIs are explained in [TypeScript](https://www.typescriptlang.org/).）
 

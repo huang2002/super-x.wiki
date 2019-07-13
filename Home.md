@@ -1,6 +1,6 @@
-# Documentation for `hyper-x`
+# Documentation for `super-x`
 
-Here is the documentation for `hyper-x`.
+Here is the documentation for `super-x`.
 
 ## TOC
 
@@ -15,15 +15,15 @@ Here is the documentation for `hyper-x`.
 1. Use npm to install it as a dependency:
 
     ```bash
-    npm install hyper-x
+    npm install super-x
     ```
 
 2. Import the exports of this lib:
 
     ```js
-    import { /* ... */ } from "hyper-x";
+    import { /* ... */ } from "super-x";
     // or
-    const { /* ... */ } = require("hyper-x");
+    const { /* ... */ } = require("super-x");
     ```
 
 3. Use them in your code.
@@ -35,13 +35,13 @@ Here is the documentation for `hyper-x`.
     via jsdelivr:
 
     ```html
-    <script type="text/javascript" crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/hyper-x@latest/dist/hyper-x.umd.min.js"></script>
+    <script type="text/javascript" crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/super-x@latest/dist/super-x.umd.min.js"></script>
     ```
 
     or via unpkg:
 
     ```html
-    <script type="text/javascript" crossorigin="anonymous" src="https://unpkg.com/hyper-x@latest/dist/hyper-x.umd.min.js"></script>
+    <script type="text/javascript" crossorigin="anonymous" src="https://unpkg.com/super-x@latest/dist/super-x.umd.min.js"></script>
     ```
 
 2. Access the APIs via the `X` global.
@@ -56,7 +56,7 @@ For more information about these two CDN sites, visit [www.jsdelivr.com](https:/
 
 ## Environment Requirements
 
-`hyper-x` depends on some features like `Map` and `Promise`. So, if you want to use `hyper-x` in some older environments that don't support them, remember to include a polyfill lib to fix them.
+`super-x` depends on some features like `Map` and `Promise`. So, if you want to use `super-x` in some older environments that don't support them, remember to include a polyfill lib to fix them.
 
 For instance, include [`hpolyfill`](https://github.com/huang2002/hpolyfill) by putting one of the following script tags in your HTML: (It should be loaded before other scripts.)
 
