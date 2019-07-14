@@ -382,8 +382,9 @@ These are some helpers that help you deal with view routing.
 
 ```ts
 /**
- * @desc The type of route maps each of whose entries indicates a route. (When it
- * enters a route, the corresponding callback will be called to get the content.)
+ * @desc The type of route maps each of whose entries indicates a route.
+ * (When a route is entered for the first time, the corresponding callback will
+ * be called to get the content and then the content will be cached to serve again.)
  * @param router The `router` parameter is an instance of `Value` with its value
  * set to current route name. You can change its value to navigate to another route.
  */
