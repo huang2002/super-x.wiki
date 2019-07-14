@@ -288,6 +288,26 @@ function replaceChildren(parentNode: Node, newNodes: Node[], oldNodes: Node[]): 
  * @param childNodes The children of the element. (See rules above.)
  */
 function createElement(tag: string, attributes?: object | null, ...childNodes: any[]): HTMLElement;
+/**
+ * @desc Create a placeholder node and update it when the state of the promise changes.
+ * @param promise A promise that resolves with the content to replace the placeholder with.
+ * @param loadingMsg The loading content to show before the promise is solved. (Default: empty)
+ * @param onRejected The callback that is invoked on rejection and returns the error message
+ * to display. (If omitted, nothing will be displayed.)
+ * @example
+ * ```js
+ * const timer = X.createPlaceholder(
+ *     new Promise(resolve => setTimeout(resolve, 10e3, '10 seconds!')),
+ *     'Waiting...',
+ *     'Oops! Something goes wrong with the timer...'
+ * );
+ * ```
+ */
+function createPlaceholder(
+    promise: PromiseLike<any>,
+    loadingMsg?: unknown,
+    onRejected?: (reason: unknown) => unknown
+): Value<unknown>;
 ```
 
 ## Attributes&Directives
