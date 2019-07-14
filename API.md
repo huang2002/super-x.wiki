@@ -253,10 +253,10 @@ These are some helpers that help you do DOM manipulations. (`createElement` may 
 
 Many helpers here accept value of any type as nodes because they will use the `toNode` helper to convert given value into nodes following the rules below:
 
-- Node instances are preserved;
-- Strings and numbers are converted into corresponding text nodes;
-- Arrays are converted into document fragments;
-- Other value results in empty text nodes.
+1. Node instances are preserved;
+2. Strings and numbers are converted into corresponding text nodes;
+3. Arrays are converted into document fragments;
+4. Other value results in empty text nodes.
 
 ```ts
 /**
@@ -265,7 +265,7 @@ Many helpers here accept value of any type as nodes because they will use the `t
  */
 function createFragment(nodes: any[]): DocumentFragment;
 /**
- * @desc Convert the given value into a node. (See rules above.)
+ * @desc Convert the given value into a node. (See rules above except the 3rd one.)
  */
 function toNode(value: any): Node;
 /**
