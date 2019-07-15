@@ -33,6 +33,7 @@ The APIs are divided into several sections:
 type WrapValue<T extends {} = any> = {
     [K in keyof T]: T[K] extends Value<any> ? T[K] : Value<T[K]>;
 };
+
 /**
  * @desc Unwrap the given type with `Value`.
  * @example
@@ -46,37 +47,45 @@ type WrapValue<T extends {} = any> = {
 type UnwrapValue<T = any> = {
     [K in keyof T]: T[K] extends Value<infer U> ? U : T[K];
 };
+
 /**
  * @desc The type of value listeners which receives the new value and the old one.
  */
 type ValueListener<T = unknown> = (this: Value<T>, newValue: T, oldValue: T) => void;
+
 /**
  * @desc The type of callbacks that will be invoked when the value instance is destroyed.
  */
 type ValueDestroyCallback = () => void;
+
 /**
  * @desc The type of value composers that create new value from given dependencies.
  * @param arg The unwrapped dependencies.
  */
 type ValueComposer<T extends {} = any, U = unknown> = (this: void, arg: UnwrapValue<T>) => U;
+
 /**
  * @desc The type of `value.toNodes` callbacks.
  */
 type ValueToNodesCallback<T = unknown> = (
     this: Value<T>, value: T, parentNode: Node, record?: Node[]
 ) => Node | Node[];
+
 /**
  * @desc The class of reactive data.
  */
 class Value<T = unknown> {
+
     /**
      * @desc A comparing method used internally. (Default: `Object.is`)
      */
     static compare: (value1: any, value2: any) => boolean;
+
     /**
      * @desc Create a new instance with the given initial value.
      */
     static of<T>(initialValue: T): Value<T>;
+
     /**
      * @desc Wrap the given object with `Value`.
      * @example
@@ -88,6 +97,7 @@ class Value<T = unknown> {
     * ```
      */
     static wrap<T extends {} = any>(values: T): WrapValue<T>;
+
     /**
      * @desc Unwrap the given object with `Value` asynchronously to get the latest data.
      * @example
@@ -99,6 +109,7 @@ class Value<T = unknown> {
     * ```
      */
     static unwrap<T = any>(values: T): Promise<UnwrapValue<T>>;
+
     /**
      * @desc Unwrap the given object with `Value` synchronously to get current data.
      * @example
@@ -110,6 +121,7 @@ class Value<T = unknown> {
     * ```
      */
     static unwrapSync<T = any>(values: T): UnwrapValue<T>;
+
     /**
      * @desc Create a new `Value` instance from given dependencies that updates asynchronously.
      * @example
@@ -128,6 +140,7 @@ class Value<T = unknown> {
         components: T,
         composer: ValueComposer<T, U>
     ): Promise<Value<U>>;
+
     /**
      * @desc Create a new `Value` instance from given dependencies that updates synchronously.
      * @example
@@ -146,6 +159,7 @@ class Value<T = unknown> {
         components: T,
         composer: ValueComposer<T, U>
     ): Value<U>;
+
     /**
      * @desc Create a new `Value` instance that joins the given components and updates asynchronously.
      * @example
@@ -155,6 +169,7 @@ class Value<T = unknown> {
      * ```
      */
     static join(components: any[], separator?: string): Promise<Value<string>>;
+
     /**
      * @desc Create a new `Value` instance that joins the given components and updates synchronously.
      * @example
@@ -164,38 +179,46 @@ class Value<T = unknown> {
      * ```
      */
     static joinSync(components: any[], separator?: string): Value<string>;
+
     /**
      * @desc The default transform function used by `toNodes`.
      * (The default one will convert strings and numbers into text nodes and preserve native nodes,
      * and arrays will be expanded with their elements transformed.)
      */
     static defaultNodeTransform: ValueToNodesCallback;
+
     /**
      * @desc The constructor that receives the initial value.
      */
     constructor(initialValue: T);
+
     /**
      * @desc The active property tells whether the instance hasn't been destroyed.
      */
     get active(): boolean;
+
     /**
      * @desc Destroy the instance. That is, remove all listeners and callbacks and stop updating.
      */
     destroy(): this;
+
     /**
      * @desc Get the latest value.
      */
     get(): Promise<T>;
+
     /**
      * @desc Get current value.
      */
     getSync(): T;
+
     /**
      * @desc Set the value of the instance asynchronously.
      * @param callback A pure function that receives the old value and returns new one.
      * @param force An optional flag that asserts the new value is different to the old one.
      */
     set(callback: (oldValue: T) => T, force?: boolean): this;
+
     /**
      * @desc Set the value of the instance synchronously. (This will clear
      * all current asynchronous setters and emit the new value immediately.)
@@ -203,27 +226,33 @@ class Value<T = unknown> {
      * @param force An optional flag that asserts the new value is different to the old one.
      */
     setSync(newValue: T, force?: boolean): this;
+
     /**
      * @desc Update the value immediately, including invoking setters and emitting new value.
      * (By default, updates will be automatically managed by an internal schedule.)
      */
     update(): this;
+
     /**
      * @desc Add a listener to the instance which will be invoked when the value changes.
      */
     addListener(listener: ValueListener<T>): this;
+
     /**
      * @desc Remove a listener from the instance.
      */
     removeListener(listener: ValueListener<T>): this;
+
     /**
      * @desc Add the callback to the instance that will be invoked during destruction.
      */
     addDestroyCallback(callback: ValueDestroyCallback): this;
+
     /**
      * @desc Remove a destruction callback from the instance.
      */
     removeDestroyCallback(callback: ValueDestroyCallback): this;
+
     /**
      * @desc Map to a new `Value` instance that updates asynchronously.
      * @example
@@ -233,6 +262,7 @@ class Value<T = unknown> {
      * ```
      */
     map<U = unknown>(callback: (this: this, value: T) => U): Promise<Value<U>>;
+
     /**
      * @desc Map to a new `Value` instance that updates synchronously.
      * @example
@@ -242,14 +272,17 @@ class Value<T = unknown> {
      * ```
      */
     mapSync<U = unknown>(callback: (this: this, value: T) => U): Value<U>;
+
     /**
      * @desc Map to a text node. (The text node will update synchronously.)
      */
     toTextNode(transform?: (this: this, value: T) => string): Text;
+
     /**
      * @desc Map to a node or some nodes. (The node(s) will update synchronously.)
      */
     toNodes(parentNode: Node, transform?: ValueToNodesCallback<T> | null, record?: Node[]): Node[];
+
 }
 ```
 
@@ -270,22 +303,27 @@ Many helpers here accept value of any type as nodes because they will use the `t
  * @param nodes The child nodes to contain in the fragment. (See rules above.)
  */
 function createFragment(nodes: any[]): DocumentFragment;
+
 /**
  * @desc Convert the given value into a node. (See rules above except the 3rd one.)
  */
 function toNode(value: any): Node;
+
 /**
  * @desc Append a child node to the parent node. (See rules above.)
  */
 function appendChild(parentNode: Node, childNode: any): Node;
+
 /**
  * @desc Append child nodes to the parent node. (See rules above.)
  */
 function appendChildren(parentNode: Node, childNodes: any[]): Node;
+
 /**
  * @desc Replace the old nodes in the parent nodes with new ones. (See rules above.)
  */
 function replaceChildren(parentNode: Node, newNodes: Node[], oldNodes: Node[]): Node;
+
 /**
  * @desc Create an HTML element. (The `xmlns` attribute can be used to specify the namespace.)
  * @param tag The tag name of the element to create.
@@ -294,6 +332,7 @@ function replaceChildren(parentNode: Node, newNodes: Node[], oldNodes: Node[]): 
  * @param childNodes The children of the element. (See rules above.)
  */
 function createElement(tag: string, attributes?: object | null, ...childNodes: any[]): HTMLElement;
+
 /**
  * @desc Create a placeholder node and update it when the state of the promise changes.
  * @param promise A promise that resolves with the content to replace the placeholder with.
@@ -326,58 +365,70 @@ An attribute will be set on elements as is until there is a corresponding setter
 /**
  * @desc The type of attribute setters.
  */
-type AttributeSetter = (element: Element, value: any) => void;
+type AttributeSetter = (element: Element, value: any) => void
+
 /**
  * @desc Update the version record of the specific attribute and returns the latest version.
  */
-function updateVersion(element: Element, attributeName: string): string;
+function updateVersion(element: Element, attributeName: string): string
+
 /**
  * @desc A map that records the special attribute setters. (Built-in setters are listed below.)
  */
-const attributeSetters: Map<string | symbol, AttributeSetter>;
+const attributeSetters: Map<string | symbol, AttributeSetter>
+
 /**
  * @desc The type of input-like elements.
  */
 interface InputElement extends Element {
     value: string;
 }
+
 /**
  * @desc The type of directive handlers.
  */
-type DirectiveHandler = (element: Element, value: any) => void;
+type DirectiveHandler = (element: Element, value: any) => void
+
 /**
  * @desc Get the input event to listen on according to the given element.
  * (Can be set to a custom one to modify the listening behaviour.)
  */
 function getInputEvent(element: InputElement): string;
+
 /**
  * @desc Bind the given element and value instance. (Their value will be synchronized asynchronously.)
  * @returns The element given in parameter. (for convenience)
  */
 function bind(element: InputElement, value: Value<unknown>): InputElement;
+
 /**
  * @desc Bind the given element and value instance. (Their value will be synchronized synchronously.)
  * @returns The element given in parameter. (for convenience)
  */
 function bindSync(element: InputElement, value: Value<unknown>): InputElement;
+
 /**
  * @desc The type of listener maps.
  */
 interface Listeners {
     [event: string]: EventListener | [EventListener, EventListenerOptions | boolean];
 }
+
 /**
  * @desc Add some event listeners to the event target.
  */
 function addEventListeners(eventTarget: EventTarget, listeners: Listeners): void;
+
 /**
  * @desc A map that records the directive handlers. (Built-in directives are listed below.)
  */
 const directives: Map<string | symbol, DirectiveSetter>;
+
 /**
  * @desc Set a specific attribute on the element. (Setters and directives will be handled automatically.)
  */
 function setAttribute(element: Element, name: string, value: any): Element;
+
 /**
  * @desc Set some attributes on the element. (Setters and directives will be handled automatically.)
  */
@@ -415,10 +466,12 @@ These are some helpers that help you deal with view routing.
  * set to current route name. You can change its value to navigate to another route.
  */
 type RouteMap<T extends string = string> = Record<T, (router: Value<T>) => any>;
+
 /**
  * @desc Get the route names from the given route map type.
  */
 type RouteNames<T extends RouteMap> = T extends RouteMap<infer U> ? U : never;
+
 /**
  * @desc Create a router. (See example below.)
  * @param defaultRoute The name of the default route or a `Value` instance
@@ -472,6 +525,7 @@ There are some helpers that help you deal with component styling.
 interface StyleProperties {
     [name: string]: string | Value<string>;
 }
+
 /**
  * @desc The type of style objects.
  */
@@ -480,23 +534,28 @@ interface Style {
         [innerKey: string]: StyleProperties;
     };
 }
+
 /**
  * @desc The default pattern of class name placeholders. (Default: `/_/g`)
  */
 let defaultClassPlaceholder: RegExp;
+
 /**
  * @desc The type of style content objects.
  */
 type StyleContent = (string | Value<string>)[];
+
 /**
  * @desc Create a style content object from the given style object.
  */
 function createStyleContent(style: Style): StyleContent;
 function createStyleContent(style: Style, placeholder: RegExp, className: string): StyleContent;
+
 /**
  * @desc Create a class name. (The default function returns a unique class name on each call.)
  */
 function createClassName(): string;
+
 /**
  * @desc Create a new style class and get its name.
  * @example
@@ -528,25 +587,30 @@ These are some helpers that let you access the internal schedule.
  * @desc The tick function to use internally. (Default: `requestAnimationFrame`)
  */
 function tick(callback: () => void): void;
+
 /**
  * @desc The tick limit indicates how much time a tick can take for most.
  * (Remaining updating operations will be put off and be handled next tick.)
  */
 let tickLimit: number;
+
 /**
  * @desc Do the updating operations. (By default, this will be automatically invoked
  * by internal schedule, but you can also invoke it manually if needed.)
  */
 const update: () => void;
+
 /**
  * @desc The type of schedule callbacks.
  */
 type ScheduleCallback = () => void;
+
 /**
  * @desc Add a callback to the schedule. (Before the callback
  * is invoked or removed, duplicated adding will have no effect.)
  */
 function addSchedule(callback: ScheduleCallback): void;
+
 /**
  * @desc Remove a callback from the schedule.
  */
