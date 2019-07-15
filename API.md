@@ -60,6 +60,12 @@ type ValueDestroyCallback = () => void;
  */
 type ValueComposer<T extends {} = any, U = unknown> = (this: void, arg: UnwrapValue<T>) => U;
 /**
+ * @desc The type of `value.toNodes` callbacks.
+ */
+type ValueToNodesCallback<T = unknown> = (
+    this: Value<T>, value: T, parentNode: Node, record?: Node[]
+) => Node | Node[];
+/**
  * @desc The class of reactive data.
  */
 class Value<T = unknown> {
@@ -163,7 +169,7 @@ class Value<T = unknown> {
      * (The default one will convert strings and numbers into text nodes and preserve native nodes,
      * and arrays will be expanded with their elements transformed.)
      */
-    static defaultNodeTransform(value: any): Node | Node[];
+    static defaultNodeTransform: ValueToNodesCallback;
     /**
      * @desc The constructor that receives the initial value.
      */
@@ -243,7 +249,7 @@ class Value<T = unknown> {
     /**
      * @desc Map to a node or some nodes. (The node(s) will update synchronously.)
      */
-    toNodes(transform?: (this: this, value: T) => Node | Node[]): Node[];
+    toNodes(parentNode: Node, transform?: ValueToNodesCallback<T> | null, record?: Node[]): Node[];
 }
 ```
 
