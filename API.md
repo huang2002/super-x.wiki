@@ -11,8 +11,8 @@ The APIs are divided into several sections:
 - [Value](#value)
 - [DOM Manipulation](#dom-manipulation)
 - [Attributes&Directives](#attributesdirectives)
-- [Router](#router)
-- [Style](#style)
+- [Client-side Routing](#client-side-routing)
+- [Component Styleing](#component-styling)
 - [Schedule](#schedule)
 
 ## Value
@@ -448,72 +448,123 @@ function setAttributes<T extends {}>(element: Element, attributes: T): Element;
 - `bind` - Bind the element with the given `Value` instance using helper `bind`.
 - `bindSync` - Bind the element with the given `Value` instance using helper `bindSync`.
 - `listeners` - Add given listeners to the element using helper `addEventListeners`.
+- `history` - Intercept `click` events and act like a link that operates the given history. (Use `href` attribute to indicate the target, or use `back`/`forward` attribute to define the action.)
 
 ### Difference
 
 Special attributes and directives are identical, but there is a key difference between them: when you pass a `Value` instance as an attribute, its inner value will be passed to the setter and the setter will be automatically re-invoked when the inner value changes; but when you pass a `Value` instance as a directive, it will be directly given to the directive handler.
 
-## Router
+## Client-side Routing
 
-These are some helpers that help you deal with view routing.
+These are some helpers that help you deal with client-side routing.
 
 ```ts
 /**
- * @desc The type of route maps each of whose entries indicates a route.
- * (When a route is entered for the first time, the corresponding callback will
- * be called to get the content and then the content will be cached to serve again.)
- * @param router The `router` parameter is an instance of `Value` with its value
- * set to current route name. You can change its value to navigate to another route.
+ * @desc The type of history-like objects.
  */
-type RouteMap<T extends string = string> = Record<T, (router: Value<T>) => any>;
+interface HistoryLike<T extends string = string> extends Value<T> {
+
+    /**
+     * @desc Go back to the previous path if available.
+     */
+    back(): void;
+
+    /**
+     * @desc Go forward to the next path if available.
+     */
+    forward(): void;
+
+}
 
 /**
- * @desc Get the route names from the given route map type.
+ * @desc Create a history object. (The history is stored internally.)
+ * @param init The initial path.
  */
-type RouteNames<T extends RouteMap> = T extends RouteMap<infer U> ? U : never;
+function createHistory<T extends string = string>(init: T): HistoryLike<T>;
 
 /**
- * @desc Create a router. (See example below.)
- * @param defaultRoute The name of the default route or a `Value` instance
- * representing the route name. (When giving a `Value` instance, it will be used as
- * the route name store so that you can navigate routes out of the route callbacks.)
- * @param routeMap An object representing the routes.
+ * @desc Get the history object that depends on `window.history`.
  */
-function createRouter<T extends RouteMap = RouteMap>(
-    defaultRoute: RouteNames<T> | Value<RouteNames<T>>,
-    routeMap: T
-): Value<any>;
+function getHistory(): HistoryLike<string>;
+
+/**
+ * @desc Get the history object that depends on hashbang.
+ * (That is, it uses the hash to route.)
+ * @param init The optional initial path which will be adopted
+ * if there is no valid hashbang at present.
+ */
+function getHashbang(init?: string | undefined): HistoryLike<string>;
+
+/**
+ * @desc The type of route callbacks each of which returns the content of the route.
+ */
+type RouteCallback<T extends string = string> = (history: HistoryLike<T>) => any;
+
+/**
+ * @desc The type of route renderers each of which renders the route.
+ */
+type RouteRenderer<T extends string = string> = (matched: boolean, history: HistoryLike<T>) => any;
+
+/**
+ * @desc The type of route declarations.
+ */
+interface RouteDeclaration<T extends string = string> {
+
+    /**
+     * @desc The path to test.
+     */
+    path?: T;
+
+    /**
+     * @desc Whether the route should only be matched when the target path is
+     * exactly equal to the testing path. (By default, it will be matched
+     * as long as the target path is started with the testing one.)
+     */
+    exact?: boolean;
+
+    /**
+     * @desc The regular expression pattern to test.
+     * (Superior to `path` and `exact`.)
+     */
+    pattern?: RegExp;
+
+    /**
+     * @desc The route callback to use when matched.
+     */
+    use?: RouteCallback<T>;
+
+    /**
+     * @desc The renderer of the route.
+     */
+    render?: RouteRenderer<T>;
+
+}
+
+/**
+ * @desc Create a router.
+ * @param init Either an initial path or the history object to use.
+ * (If the given value is not a history object, one will be created internally
+ * using `createHistory` and the given value will be adopted as the initial path.)
+ */
+function createRouter<T extends string = string>(init: T | HistoryLike<T>, routes: Route<T>[]): Value<any[]>;
 ```
 
-### Router Example
+### Client-side Routing Example
 
 ```js
-function Home(router) {
-    return X.createElement('a', {
-        href: 'javascript:;',
-        listeners: {
-            click() {
-                router.setSync('login');
-            },
-        },
-    }, 'login');
-}
-
-function Login(router) {
-    // return the content of login page.
-}
-
-const routes = {
-    home: Home,
-    login: Login,
-};
-
-document.body.append(
-    X.createRouter('home', routers)
+const Foo = history => X.createElement('a', { href: '/bar', history }, 'bar'),
+    Bar = history => X.createElement('a', { back: '', history }, 'back'),
+    hashbang = X.getHashbang('/foo');
+X.appendChild(
+    document.body,
+    X.createRouter(hashbang, {
+        '/foo': Foo,
+        '/bar': Bar,
+    })
 );
 ```
 
-## Style
+## Component Styling
 
 There are some helpers that help you deal with component styling.
 
