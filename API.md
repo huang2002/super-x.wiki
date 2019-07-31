@@ -279,7 +279,8 @@ class Value<T = unknown> {
     toTextNode(transform?: (this: this, value: T) => string): Text;
 
     /**
-     * @desc Map to a node or some nodes. (The node(s) will update synchronously.)
+     * @desc Map to a node or some nodes which will update synchronously.
+     * (This is usually invoked internally.)
      */
     toNodes(parentNode: Node, transform?: ValueToNodesCallback<T> | null, record?: Node[]): Node[];
 
@@ -546,7 +547,7 @@ interface RouteDeclaration<T extends string = string> {
  * (If the given value is not a history object, one will be created internally
  * using `createHistory` and the given value will be adopted as the initial path.)
  */
-function createRouter<T extends string = string>(init: T | HistoryLike<T>, routes: Route<T>[]): Value<any[]>;
+function createRouter<T extends string = string>(init: T | HistoryLike<T>, routes: RouteDeclaration<T>[]): Value<any[]>;
 ```
 
 ### Client-side Routing Example
