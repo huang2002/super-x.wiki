@@ -400,13 +400,13 @@ function getInputEvent(element: InputElement): string;
  * @desc Bind the given element and value instance. (Their value will be synchronized asynchronously.)
  * @returns The element given in parameter. (for convenience)
  */
-function bind(element: InputElement, value: Value<unknown>): InputElement;
+function bind(element: InputElement, $value: Value<unknown>): InputElement;
 
 /**
  * @desc Bind the given element and value instance. (Their value will be synchronized synchronously.)
  * @returns The element given in parameter. (for convenience)
  */
-function bindSync(element: InputElement, value: Value<unknown>): InputElement;
+function bindSync(element: InputElement, $value: Value<unknown>): InputElement;
 
 /**
  * @desc The type of listener maps.
@@ -499,12 +499,12 @@ function getHashbang(init?: string | undefined): HistoryLike<string>;
 /**
  * @desc The type of route callbacks each of which returns the content of the route.
  */
-type RouteCallback<T extends string = string> = (history: HistoryLike<T>) => any;
+type RouteCallback<T extends string = string> = ($history: HistoryLike<T>) => any;
 
 /**
  * @desc The type of route renderers each of which renders the route.
  */
-type RouteRenderer<T extends string = string> = (matched: boolean, history: HistoryLike<T>) => any;
+type RouteRenderer<T extends string = string> = (matched: boolean, $history: HistoryLike<T>) => any;
 
 /**
  * @desc The type of route declarations.
@@ -553,12 +553,12 @@ function createRouter<T extends string = string>(init: T | HistoryLike<T>, route
 ### Client-side Routing Example
 
 ```js
-const Foo = history => X.createElement('a', { href: '/bar', history }, 'bar'),
-    Bar = history => X.createElement('a', { back: '', history }, 'back'),
-    hashbang = X.getHashbang('/foo');
+const Foo = $history => X.createElement('a', { href: '/bar', $history }, 'bar'),
+    Bar = $history => X.createElement('a', { back: '', $history }, 'back'),
+    $hashbang = X.getHashbang('/foo');
 X.appendChild(
     document.body,
-    X.createRouter(hashbang, {
+    X.createRouter($hashbang, {
         '/foo': Foo,
         '/bar': Bar,
     })
