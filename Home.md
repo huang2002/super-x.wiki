@@ -67,6 +67,6 @@ For instance, include [`hpolyfill`](https://github.com/huang2002/hpolyfill) by p
 <script type="text/javascript" crossorigin="anonymous" src="https://unpkg.com/hpolyfill@latest/dist/index.js"></script>
 ```
 
-## Getting Start
+## Getting Started
 
 - [API Reference](API)
