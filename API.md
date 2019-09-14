@@ -613,7 +613,7 @@ function createClassName(): string;
  * @example
  * ```js
  * // Here a unique class name is returned and placeholders are replaced with it.
- * const MY_WRAPPER_CLASS = X.createClass({
+ * const MY_WRAPPER_CLASS = X.createStyleClass({
  *     _: {
  *         color: '#000',
  *         'text-shadow': '0 1px 0 #FFF',
@@ -627,7 +627,7 @@ function createClassName(): string;
  * }
  * ```
  */
-function createClass(style: Style, placeholder?: RegExp, className?: string): string;
+function createStyleClass(style: Style, placeholder?: RegExp, className?: string): string;
 ```
 
 ## Schedule
