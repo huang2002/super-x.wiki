@@ -628,6 +628,19 @@ function createClassName(): string;
  * ```
  */
 function createStyleClass(style: Style, placeholder?: RegExp, className?: string): string;
+
+/**
+ * @desc Add some global style.
+ * @example
+ * ```js
+ * X.addStyle({
+ *     '.foo': {
+ *         color: '#222',
+ *     },
+ * });
+ * ```
+ */
+function addStyle(style: Style): void;
 ```
 
 ## Schedule
