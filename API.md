@@ -620,7 +620,7 @@ function createClassName(): string;
  *     },
  *     '_:hover': {
  *         color: '#444',
- *     }.
+ *     },
  * });
  * function MyWrapper(children) {
  *     return X.createElement('div', { class: MY_WRAPPER_CLASS }, children);
