@@ -553,15 +553,15 @@ function createRouter<T extends string = string>(init: T | HistoryLike<T>, route
 ### Client-side Routing Example
 
 ```js
-const Foo = $history => X.createElement('a', { href: '/bar', $history }, 'bar'),
-    Bar = $history => X.createElement('a', { back: '', $history }, 'back'),
+const Foo = $history => X.createElement('a', { href: '/bar', history: $history }, 'bar'),
+    Bar = $history => X.createElement('a', { back: '', history: $history }, 'back'),
     $hashbang = X.getHashbang('/foo');
 X.appendChild(
     document.body,
-    X.createRouter($hashbang, {
-        '/foo': Foo,
-        '/bar': Bar,
-    })
+    X.createRouter($hashbang, [
+        { path: '/foo', exact: true, use: Foo },
+        { path: '/bar', exact: true, use: Bar },
+    ])
 );
 ```
 
