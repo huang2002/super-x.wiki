@@ -6,7 +6,7 @@ Here is the documentation for `super-x`.
 
 - [Usage](#usage)
 - [Env Requirements](#environment-requirements)
-- [Getting Start](#getting-start)
+- [Getting Started](#getting-started)
 
 ## Usage
 
