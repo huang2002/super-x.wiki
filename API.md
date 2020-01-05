@@ -10,7 +10,7 @@ The APIs are divided into several sections:
 
 - [Reactive Data Proxies](#reactive-data-proxies)
 - [DOM Manipulation](#dom-manipulation)
-- [Directives](#directives)
+- [Attributes and Directives](#attributes-and-directives)
 - [Utils](#utils)
 - [Schedule](#schedule)
 
@@ -143,19 +143,18 @@ class ReactiveValue<T> extends Reactive<T, T> {
     unlinkOrigin(): this;
 
     /**
-     * @desc link the given text with this proxy (that is,
-     * the text content will be synchronized with the value)
-     * @param text a text instance
-     * @param mapper an optional mapper that transforms
-     * the value into a string (default: `String`)
-     * @returns the given text instance
+     * @desc link the property of given object with this proxy
+     * (that is, the property will be synchronized with the value)
+     * @param target the object target
+     * @param mapper an optional mapper that transforms the value
+     * @returns the target object
      */
-    linkText(text: Text, mapper?: ReactiveMapper<T, string>): Text;
+    link<U, V>(target: U, key: keyof U, mapper?: ReactiveMapper<T, V>): U;
 
     /**
-     * @desc unlink the given text with this proxy
+     * @desc unlink the property of given object with this proxy
      */
-    unlinkText(text: Text): this;
+    unlink<U>(target: U, key: keyof U): this;
 
     /**
      * @desc create a linked text
@@ -328,11 +327,17 @@ interface ListenerMap {
 function attachListeners(target: EventTarget, listeners: ListenerMap): void;
 ```
 
-## Directives
+## Attributes and  Directives
 
-Directives are special attributes that triggers specific handlers.
+When you use `setAttributes` to set element attributes, `ReactiveValue` instances are accepted and `reactiveValue.link` is invoked to make the attribute reactive. Moreover, attributes can be defined as directives, which are special attributes that triggers specific handlers.
 
 ```ts
+/**
+ * @desc set attributes of the element
+ * (`ReactiveValue` instances and directives will be automatically handled)
+ */
+function setAttributes(element: HTMLElement, attributes: object): void;
+
 /**
  * @desc the type of directive handlers
  */
@@ -346,11 +351,11 @@ const directives: Map<string, DirectiveHandler>;
 
 ### Built-in Directives
 
-- `bind` - bind the element with the given reactive value proxy (using `reactiveValue.bind` internally)
-- `classes` - set the class list of the element (a string, an array or an object; falsy values will be ignored)
+- `bind` - bind the element with the given `ReactiveValue` proxy (using `reactiveValue.bind` internally)
+- `classes` - set the class list of the element (a string, an array, an object or a `ReactiveValue` instance of these types; falsy values will be ignored)
 - `listeners` - attach the event listeners to the element (using `attachListeners` internally)
-- `style` - set the style of the element (either a string or an object; note that object keys should be in camel case)
-- `ref` - set the value of the given reactive value proxy to the element (used to get the element reference elegantly)
+- `style` - set the style of the element (either a string or an object whose values are strings or `ReactiveValue` instances; note that object keys should be in camel case)
+- `ref` - set the value of the given `ReactiveValue` proxy to the element (used to get the element reference elegantly)
 
 ## Utils
 
