@@ -299,13 +299,18 @@ Here are some helpers that help you manipulate DOMs.
 function createElement(tag: string, attributes?: object | null, ...children: unknown[]): HTMLElement;
 
 /**
+ * @desc the type of listener objects
+ */
+interface ListenerObject {
+    listener: EventListener;
+    options: EventListenerOptions | boolean;
+}
+
+/**
  * @desc the type of listener maps
  */
 interface ListenerMap {
-    [key: string]: EventListener | {
-        listener: EventListener;
-        options: EventListenerOptions | boolean;
-    };
+    [key: string]: EventListener | ListenerObject;
 }
 
 /**
