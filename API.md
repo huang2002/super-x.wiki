@@ -11,6 +11,7 @@ The APIs are divided into several sections:
 - [Reactive Data Proxies](#reactive-data-proxies)
 - [DOM Manipulation](#dom-manipulation)
 - [Attributes and Directives](#attributes-and-directives)
+- [Component Styling](#component-styling)
 - [Utils](#utils)
 - [Schedule](#schedule)
 
@@ -356,6 +357,48 @@ const directives: Map<string, DirectiveHandler>;
 - `listeners` - attach the event listeners to the element (using `attachListeners` internally)
 - `style` - set the style of the element (either a string or an object whose values are strings or `ReactiveValue` instances; note that object keys should be in camel case)
 - `ref` - set the value of the given `ReactiveValue` proxy to the element (used to get the element reference elegantly)
+
+## Component Styling
+
+These are some helpers dealing with basic component styling.
+
+```ts
+/**
+ * @desc the element if the style element used internally
+ */
+const STYLE_ID: string;
+
+/**
+ * @desc the class name prefix
+ */
+let classPrefix: string;
+
+/**
+ * @desc the type of style properties
+ */
+interface StyleProperties {
+    [key: string]: string | ReactiveValue<string>;
+}
+
+/**
+ * @desc create a style class (collision-free)
+ * @param properties the style properties (both string values
+ * and `ReactiveValue` instances with string values are accepted)
+ * @returns a unique class name
+ * @example
+ * ```js
+ * const $titleColor = new X.ReactiveValue('#F00');
+ * const titleClass = X.createClass({
+ *     font-size: '2.5em',
+ *     color: $titleColor
+ * });
+ * document.body.append(
+ *     X.createElement('h1', { class: titleClass }, 'TITLE')
+ * );
+ * ```
+ */
+function createClass(properties: StyleProperties): string;
+```
 
 ## Utils
 
