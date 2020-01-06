@@ -352,7 +352,7 @@ const directives: Map<string, DirectiveHandler>;
 ### Built-in Directives
 
 - `bind` - bind the element with the given `ReactiveValue` proxy (using `reactiveValue.bind` internally)
-- `classes` - set the class list of the element (a string, an array, an object or a `ReactiveValue` instance of these types; falsy values will be ignored)
+- `class` - set the class list of the element (a string, an array, an object or a `ReactiveValue` instance of these types; falsy values will be ignored)
 - `listeners` - attach the event listeners to the element (using `attachListeners` internally)
 - `style` - set the style of the element (either a string or an object whose values are strings or `ReactiveValue` instances; note that object keys should be in camel case)
 - `ref` - set the value of the given `ReactiveValue` proxy to the element (used to get the element reference elegantly)
