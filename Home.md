@@ -70,3 +70,4 @@ For instance, include [`hpolyfill`](https://github.com/huang2002/hpolyfill) by p
 ## Getting Started
 
 - [API Reference](API)
+- [`create-x-app`](https://github.com/huang2002/create-x-app) (official initializer)
