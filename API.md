@@ -280,6 +280,29 @@ class ReactiveList<T> extends Reactive<T[], ReactiveListEvent<T>> {
     toElement(tag?: string, mapper?: ReactiveListMapper<T, Node>): HTMLElement;
 
 }
+
+/**
+ * @desc transform a type into a reactive one
+ * (see rules of `toReactive`)
+ */
+type ToReactive<T> = T extends (infer U)[] ? (
+    ReactiveList<U>
+) : (
+    T extends object ?
+    { [K in keyof T]: ReactiveValue<T[K]>; } :
+    ReactiveValue<T>
+);
+
+/**
+ * @desc transform a value into a reactive one
+ * according to the rules:
+ * 1. if it is an array, return a `ReactiveList` instance
+ * initialized with the value;
+ * 2. if it is an object, map it to another object whose
+ * values are `ReactiveValue` instances;
+ * 3. otherwise, return a `ReactiveValue` instance of the value.
+ */
+function toReactive<T>(value: T): ToReactive<T>;
 ```
 
 ## DOM Manipulation
