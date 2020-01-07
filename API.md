@@ -274,7 +274,9 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
     /**
      * @desc create a linked element
      * @param tag the tag name of the element
-     * @param mapper an optional mapper
+     * @param mapper an optional mapper (please note that
+     * the mapper shouldn't return a document fragment
+     * because that can cause element replacing issues)
      * @returns a linked element
      */
     toElement(tag?: string, mapper?: ReactiveListMapper<T, Node>): HTMLElement;
