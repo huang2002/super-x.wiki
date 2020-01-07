@@ -196,7 +196,7 @@ type ReactiveListEvent<T> =
  * @desc the class of reactive list proxies
  * @param T the type of list items
  */
-class ReactiveList<T> extends Reactive<T[], ReactiveListEvent<T>> {
+class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
 
     /**
      * @desc the default tag to be used by `toElement` (default: 'ul')
@@ -207,7 +207,7 @@ class ReactiveList<T> extends Reactive<T[], ReactiveListEvent<T>> {
      * @desc the constructor
      * @param initialList the initial list (default: [])
      */
-    constructor(initialList?: T[]);
+    constructor(initialList?: readonly T[]);
 
     /**
      * @desc replace the item at the given index
@@ -248,7 +248,7 @@ class ReactiveList<T> extends Reactive<T[], ReactiveListEvent<T>> {
      * @desc set the whole list synchronously (this will
      * clear the setters that haven't been invoked)
      */
-    setSync(list: T[]): this;
+    setSync(list: readonly T[]): this;
 
     /**
      * @desc update this proxy (usually used internally)
