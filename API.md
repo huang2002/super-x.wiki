@@ -411,6 +411,14 @@ interface StyleProperties {
 }
 
 /**
+ * @desc insert a style rule into the style sheet
+ * @param selector the selector of the rule
+ * @param properties the style properties (both string values
+ * and `ReactiveValue` instances with string values are accepted)
+ */
+function insertStyle(selector: string, properties: StyleProperties): void;
+
+/**
  * @desc create a style class (collision-free)
  * @param properties the style properties (both string values
  * and `ReactiveValue` instances with string values are accepted)
