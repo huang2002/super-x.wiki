@@ -221,8 +221,10 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
 
     /**
      * @desc replace the item at the given index
+     * @param callback an optional callback which
+     * receives the item being replaced
      */
-    replace(index: number, value: T): this;
+    replace(index: number, value: T, callback?: ReactiveGetter<T>): this;
 
     /**
      * @desc insert an item before the given index
@@ -241,18 +243,24 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
 
     /**
      * @desc delete the item at the given index
+     * @param callback an optional callback which
+     * receives the item being deleted
      */
-    delete(index: number): this;
+    delete(index: number, callback?: ReactiveGetter<T>): this;
 
     /**
      * @desc delete the last item in the list
+     * @param callback an optional callback which
+     * receives the item being popped
      */
-    pop(): this;
+    pop(callback?: ReactiveGetter<T>): this;
 
     /**
      * @desc delete the first item in the list
+     * @param callback an optional callback which
+     * receives the item being shifted
      */
-    shift(): this;
+    shift(callback?: ReactiveGetter<T>): this;
 
     /**
      * @desc set the whole list synchronously (this will
