@@ -168,11 +168,45 @@ class ReactiveValue<T> extends Reactive<T, T> {
     unlink<U>(target: U, key: keyof U): this;
 
     /**
-     * @desc create a linked text
+     * @desc create a linked text (it is recommended to use
+     * this method explicitly when you are declaring reactive
+     * text nodes because this may improve the performance
+     * by avoiding unnecessary node replacement)
+     * @example
+     * ```js
+     * const $title = new X.ReactiveValue('foo');
+     * document.body.appendChild(
+     *     h('h1', null, $title.toText())
+     * );
+     * ```
      * @param mapper an optional string mapper
      * @returns a linked text
      */
     toText(mapper?: ReactiveMapper<T, string>): Text;
+
+    /**
+     * @desc link a node with this reactive value (that is,
+     * the node will be updated when this reactive value
+     * changes until `unlinkNode` is invoked to undo this)
+     * @param node the node to link
+     * @param mapper an optional mapper that transforms
+     * the value into a node (default: `Utils.toNode`)
+     * @returns the given node
+     */
+    linkNode(node: Node, mapper?: ReactiveMapper<T, Node>): Node;
+
+    /**
+     * @desc unlink the node with this proxy
+     */
+    unlinkNode(node: Node): this;
+
+    /**
+     * @desc create a linked node
+     * @param mapper an optional mapper that transforms
+     * the value into a node (default: `Utils.toNode`)
+     * @returns a linked node
+     */
+    toNode(mapper?: ReactiveMapper<T, Node>): Node;
 
     /**
      * @desc bind this proxy with an input-like element
@@ -504,7 +538,7 @@ namespace Utils {
 1. if the value is of number type, return a text node containing the number;
 2. if it is a string, return a text node containing its content;
 3. if it is a node, return it as if;
-4. if it is an instance of `ReactiveValue`, invoke its `toText` method and return the result;
+4. if it is an instance of `ReactiveValue`, invoke its `toNode` method and return the result;
 5. if it is an instance of `ReactiveList`, invoke its `toElement` method and return the result;
 6. otherwise, return an empty text node.
 
