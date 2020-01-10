@@ -68,6 +68,11 @@ abstract class Reactive<T, U> {
     get(getter: ReactiveGetter<T>): this;
 
     /**
+     * @desc remove a getter
+     */
+    unget(getter: ReactiveGetter<T>): this;
+
+    /**
      * @desc add a watcher to subscribe to the changes
      */
     watch(watcher: ReactiveWatcher<U>): this;
@@ -139,7 +144,12 @@ class ReactiveValue<T> extends Reactive<T, T> {
     map<U>(mapper: ReactiveMapper<T, U>): ReactiveValue<U>;
 
     /**
-     * @desc unlink with the original reactive value proxy
+     * @desc link with an original reactive proxy
+     */
+    linkOrigin<T>(origin: Reactive<any, T>, watcher: ReactiveWatcher<T>): this;
+
+    /**
+     * @desc unlink with the original reactive proxy
      */
     unlinkOrigin(): this;
 
@@ -254,6 +264,13 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
      * @desc update this proxy (usually used internally)
      */
     update(): void;
+
+    /**
+     * @desc map the reactive list to a reactive value proxy
+     * which responds to the changes on current proxy until
+     * the `unlinkOrigin` method is invoked on that proxy
+     */
+    toValue(): ReactiveValue<readonly T[]>;
 
     /**
      * @desc link this proxy with an element (that is,
