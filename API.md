@@ -269,8 +269,10 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
      * @desc map the reactive list to a reactive value proxy
      * which responds to the changes on current proxy until
      * the `unlinkOrigin` method is invoked on that proxy
+     * @param mapper an optional mapper that transforms the value
      */
     toValue(): ReactiveValue<readonly T[]>;
+    toValue<U>(mapper?: ReactiveMapper<readonly T[], U>): ReactiveValue<U>;
 
     /**
      * @desc link this proxy with an element (that is,
