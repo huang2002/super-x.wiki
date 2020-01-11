@@ -224,17 +224,16 @@ class ReactiveValue<T> extends Reactive<T, T> {
  * @desc the type of reactive list mappers
  * @returns a new item
  */
-type ReactiveListMapper<T, U> = (originalValue: T, index: number) => U;
+type ReactiveListMapper<T, U> = (originalValue: T, $index: ReactiveValue<number>) => U;
 
 /**
  * @desc the type of reactive list events
  */
 type ReactiveListEvent<T> =
-    { type: 'replace', index: number, value: T } |
+    { type: 'replace', index: number, value: T, callback?: ReactiveGetter<T> } |
     { type: 'insert', index: number, value: T } |
-    { type: 'push', value: T } |
-    { type: 'delete', index: number } |
-    { type: 'setSync', list: T[] };
+    { type: 'push', value: T } | { type: 'delete', index: number, callback?: ReactiveGetter<T> } |
+    { type: 'setSync', list: readonly T[] };
 
 /**
  * @desc the class of reactive list proxies
@@ -254,16 +253,20 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
     constructor(initialList?: readonly T[]);
 
     /**
-     * @desc replace the item at the given index
+     * @desc replace the item at the given index (when the index
+     * is a `ReactiveValue` instance, its value when the operation
+     * is processing will be adopted)
      * @param callback an optional callback which
      * receives the item being replaced
      */
-    replace(index: number, value: T, callback?: ReactiveGetter<T>): this;
+    replace(index: number | ReactiveValue<number>, value: T, callback?: ReactiveGetter<T>): this;
 
     /**
-     * @desc insert an item before the given index
+     * @desc insert an item before the given index (when the index
+     * is a `ReactiveValue` instance, its value when the operation
+     * is processing will be adopted)
      */
-    insert(index: number, value: T): this;
+    insert(index: number | ReactiveValue<number>, value: T): this;
 
     /**
      * @desc insert an item before the first item
@@ -276,11 +279,13 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
     push(value: T): this;
 
     /**
-     * @desc delete the item at the given index
+     * @desc delete the item at the given index (when the index
+     * is a `ReactiveValue` instance, its value when the operation
+     * is processing will be adopted)
      * @param callback an optional callback which
      * receives the item being deleted
      */
-    delete(index: number, callback?: ReactiveGetter<T>): this;
+    delete(index: number | ReactiveValue<number>, callback?: ReactiveGetter<T>): this;
 
     /**
      * @desc delete the last item in the list
@@ -351,9 +356,11 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
 type ToReactive<T> = T extends (infer U)[] ? (
     ReactiveList<U>
 ) : (
-    T extends object ?
-    { [K in keyof T]: ReactiveValue<T[K]>; } :
-    ReactiveValue<T>
+    T extends object ? (
+        { [K in keyof T]: ReactiveValue<T[K]>; }
+    ) : (
+        ReactiveValue<T>
+    )
 );
 
 /**
@@ -417,6 +424,70 @@ interface ListenerMap {
  * ```
  */
 function attachListeners(target: EventTarget, listeners: ListenerMap): void;
+
+/**
+ * @desc normalize the reactive type
+ */
+type NormalizeReactive<T> =
+    T extends ReactiveValue<infer U> ? U :
+    T extends ReactiveList<infer U> ? readonly U[] :
+    T extends object ? {
+        [K in keyof T]: (
+            T[K] extends ReactiveValue<infer U> ? U :
+            T[K] extends ReactiveList<infer U> ? readonly U[] :
+            T[K]
+        );
+    } :
+    T;
+
+/**
+ * @desc type of components (see `createComponent`)
+ */
+interface Component<
+    T extends { [key: string]: ReactiveValue<any>; } | ReactiveValue<any>,
+    U extends unknown[],
+    V extends Node
+> {
+    (options: T, ...args: U): V;
+    _isComponent: true;
+    patch(node: V, options: T): void;
+    destroy(node: V): void;
+}
+
+/**
+ * @desc create a component (a component is a special function
+ * that transforms its arguments, passes them to `factory` and
+ * returns what it returns; more specifically speaking, its
+ * arguments are passed to `factory` as is except that the first
+ * one will be transformed by `toReactive`; internally, components
+ * are handled specially by updating their corresponding nodes
+ * through `patch` and `destroy` methods on them)
+ * @example
+ * ```js
+ * const $list = X.toReactive([
+ *     { content: 'foo' },
+ *     { content: 'bar' },
+ *     // ...
+ * ]);
+ * const ListItem = X.createComponent(($item, $index) =>
+ *     h('li', null,
+ *         $index.toText(index => `#${index} `),
+ *         $item.content.toText()
+ *     )
+ * );
+ * document.appendChild(
+ *     $list.toElement('ul', ListItem)
+ * );
+ * ```
+ * @param factory the factory function
+ */
+function createComponent<
+    T extends ReactiveValue<any> | { [key: string]: ReactiveValue<any>; },
+    U extends unknown[],
+    V extends Node
+>(
+    factory: (options: T, ...args: U) => V
+): Component<NormalizeReactive<T>, U, V>;
 ```
 
 ## Attributes and  Directives
@@ -529,6 +600,19 @@ namespace Utils {
      * @desc transform the given value into a node (see rule below)
      */
     function toNode(value: unknown): Node;
+
+    /**
+     * @desc set properties of the given object
+     * (`ReactiveValue` instances will be handled properly)
+     */
+    function setProperties<T extends {}>(object: T, properties: Partial<ReactiveObject<T>>): void;
+
+    /**
+     * @desc if the value is a `ReactiveValue` instance,
+     * invoke its `unlinkOrigin`; otherwise, invoke `unlinkOrigin`
+     * on each property that is a `ReactiveValue` instance
+     */
+    function destroy(value: object): void;
 
 }
 ```
