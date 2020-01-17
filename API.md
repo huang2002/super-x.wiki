@@ -119,6 +119,13 @@ class ReactiveValue<T> extends Reactive<T, T> {
     static getBindingEvent(element: HTMLElement): string;
 
     /**
+     * @desc used internally to compare values (you can
+     * override this method if needed)
+     * @default `Utils.isEqual`
+     */
+    isEqual: (a: unknown, b: unknown) => boolean;
+
+    /**
      * @desc update the value by giving a setter that
      * receives the old value and returns a new one
      */
@@ -251,6 +258,13 @@ class ReactiveList<T> extends Reactive<readonly T[], ReactiveListEvent<T>> {
      * @param initialList the initial list (default: [])
      */
     constructor(initialList?: readonly T[]);
+
+    /**
+     * @desc used internally to compare values (you can
+     * override this method if needed)
+     * @default `Utils.isEqual`
+     */
+    isEqual: (a: unknown, b: unknown) => boolean;
 
     /**
      * @desc replace the item at the given index (when the index
@@ -605,7 +619,7 @@ namespace Utils {
      * @desc set properties of the given object
      * (`ReactiveValue` instances will be handled properly)
      */
-    function setProperties<T extends {}>(object: T, properties: Partial<ReactiveObject<T>>): void;
+    function setProperties<T extends object>(object: T, properties: Partial<ReactiveObject<T>>): void;
 
     /**
      * @desc if the value is a `ReactiveValue` instance,
@@ -613,6 +627,12 @@ namespace Utils {
      * on each property that is a `ReactiveValue` instance
      */
     function destroy(value: object): void;
+
+    /**
+     * @desc tells whether `a` equals `b` (shallow comparison
+     * based on `Object.equal` and `node.isEqualNode`)
+     */
+    function isEqual(a: unknown, b: unknown): boolean;
 
 }
 ```
