@@ -552,9 +552,12 @@ let classPrefix: string;
 /**
  * @desc the type of style properties
  */
-interface StyleProperties {
-    [key: string]: string | ReactiveValue<string>;
-}
+type StyleProperties = Record<string, string | ReactiveValue<string>>;
+
+/**
+ * @desc the type of style class variations
+ */
+type StyleVariations = Record<string, StyleProperties>;
 
 /**
  * @desc insert a style rule into the style sheet
@@ -562,7 +565,11 @@ interface StyleProperties {
  * @param properties the style properties (both string values
  * and `ReactiveValue` instances with string values are accepted)
  */
-function insertStyle(selector: string, properties: StyleProperties): void;
+function insertStyle(
+    selector: string,
+    properties: StyleProperties,
+    variations?: StyleVariations
+): void;
 
 /**
  * @desc create a style class (collision-free)
@@ -581,7 +588,7 @@ function insertStyle(selector: string, properties: StyleProperties): void;
  * );
  * ```
  */
-function createClass(properties: StyleProperties): string;
+function createClass(properties: StyleProperties, variations?: StyleVariations): string;
 ```
 
 ## Utils
