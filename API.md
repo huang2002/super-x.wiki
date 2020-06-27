@@ -490,7 +490,7 @@ interface Component<
  *     )
  * );
  * document.appendChild(
- *     $list.toElement('ul', ListItem)
+ *     $list.toElement('ul', null, ListItem)
  * );
  * ```
  * @param factory the factory function
