@@ -33,7 +33,15 @@
     /**
      * Get corresponding input event name of the element
      */
-    static getBindingEvent(element: HTMLElement): "input" | "change";
+    static getBindingEvent(element: HTMLElement): "change" | "input";
+
+    /**
+     * Compose a new reactive value from existing ones
+     * @param origins origin reactive values
+     * @param composer a function that receives current values
+     * of origins and returns a new value
+     */
+    static compose<T>(origins: ReactiveValue<any>[], composer: ReactiveMapper<unknown[], T>): ReactiveValue<T>;
 
     /**
      * The comparing function used internally
@@ -59,14 +67,14 @@
     map<U>(mapper: ReactiveMapper<T, U>): ReactiveValue<U>;
 
     /**
-     * Link the origin reactive value (used internally)
+     * Link the origin reactive value(s) (used internally)
      */
-    linkOrigin<T>(origin: Reactive<any, T>, watcher: ReactiveWatcher<T>): this;
+    linkOrigins<T>(origins: Reactive<any, T>[], watcher: ReactiveWatcher<T>): this;
 
     /**
-     * Unlink the origin reactive value (used internally)
+     * Unlink the origin reactive value(s) (used internally)
      */
-    unlinkOrigin(): this;
+    unlinkOrigins(): this;
 
     /**
      * Link the reactive value with specific property
