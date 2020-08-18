@@ -33,7 +33,7 @@
     /**
      * Get corresponding input event name of the element
      */
-    static getBindingEvent(element: HTMLElement): "change" | "input";
+    static getBindingEvent(element: HTMLElement): "input" | "change";
 
     /**
      * Compose a new reactive value from existing ones
